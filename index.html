@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프리미엄 부스 3D 시안 만들기 (시제품)</title>
+<meta name="claude:search" content="전시 프리미엄 부스를 3D로 돌려보며 로고와 조명형 그래픽 이미지를 올리고 시트컬러를 바꿔 시안을 만드는 도구입니다. 왼쪽 패널에서 파일을 고르고 색상 칸을 누르면 오른쪽 3D 부스에 바로 반영됩니다. 부스 컨피규레이터, 3D 시안 미리보기와 비슷합니다.">
+<link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css" rel="stylesheet">
+<style>
+  :root{--orange:#FF6600;--ink:#111;--grey:#767676;--line:#e6e6e6;--bg:#EDECE8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:'SUIT',sans-serif;color:var(--ink);background:#fff}
+  .b3{display:grid;grid-template-columns:300px minmax(0,1fr);height:100vh}
+  .b3-side{overflow-y:auto;padding:28px 28px 40px 40px;border-right:1px solid var(--line)}
+  .b3-title{font-size:22px;font-weight:800;margin:0 0 6px}
+  .b3-desc{font-size:13px;line-height:1.6;color:var(--grey);margin:0 0 28px}
+  .b3-block{padding:22px 0;border-top:1px solid var(--line)}
+  .b3-block:first-of-type{border-top:1px solid var(--ink)}
+  .b3-lab{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px}
+  .b3-lab b{font-size:12px;font-weight:800;letter-spacing:.12em}
+  .b3-lab span{font-size:12px;color:#999}
+  .b3-up{display:flex;align-items:center;gap:12px}
+  .b3-up label{flex:none;display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border:1px solid #d0d0d0;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;background:#fff}
+  .b3-up label:hover{border-color:#000}
+  .b3-up input{display:none}
+  .b3-thumb{width:44px;height:44px;border-radius:8px;background:#f2f2f0 center/cover no-repeat;border:1px solid var(--line);flex:none}
+  .b3-thumb.wide{width:80px;height:32px}
+  .b3-name{font-size:12px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .b3-reset{font-size:12px;color:var(--grey);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+  .b3-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .b3-dot{aspect-ratio:1/1;border:1px solid rgba(0,0,0,.08);padding:0;cursor:pointer;transition:transform .1s}
+  .b3-dot:hover{transform:scale(1.1)}
+  .b3-dot.on{outline:2px solid #000;outline-offset:2px}
+  .b3-main{position:relative;background:var(--bg)}
+  .b3-main canvas{display:block;width:100%;height:100%;cursor:grab}
+  .b3-main canvas:active{cursor:grabbing}
+  .b3-tools{position:absolute;right:24px;bottom:24px;display:flex;gap:8px}
+  .b3-tools button{height:40px;padding:0 18px;border-radius:999px;border:0;font:700 13px 'SUIT',sans-serif;cursor:pointer;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .b3-tools button.pri{background:#111;color:#fff}
+  .b3-tools button.on{background:var(--orange);color:#fff}
+  .b3-hint{position:absolute;left:24px;bottom:24px;font-size:12px;color:#8a8984}
+  .b3-tag{position:absolute;left:24px;top:24px;font-size:12px;font-weight:800;letter-spacing:.12em;color:#8a8984}
+  .b3-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#8a8984}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  @media (max-width:768px){
+    .b3{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto}
+    .b3-main{grid-row:1}
+    .b3-side{grid-row:2;border-right:0;padding:24px 16px 40px}
+    .b3-tools{right:12px;bottom:12px}.b3-hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="b3">
+  <aside class="b3-side">
+    <h1 class="b3-title">PREMIUM BOOTH 3D</h1>
+    <p class="b3-desc">로고와 그래픽을 넣고 시트컬러를 골라 우리 회사 부스 시안을 만들어 보세요. 부스는 마우스로 돌려볼 수 있어요.</p>
+
+    <div class="b3-block">
+      <div class="b3-lab"><b>LOGO</b><span>로고</span></div>
+      <div class="b3-up">
+        <label>로고 넣기<input type="file" accept="image/*" data-slot="logo"></label>
+        <div class="b3-thumb" data-thumb="logo"></div>
+      </div>
+      <p class="b3-name" data-name="logo">PNG(배경 투명) 권장</p>
+    </div>
+
+    <div class="b3-block">
+      <div class="b3-lab"><b>LIGHT GRAPHIC</b><span>조명형 그래픽</span></div>
+      <div class="b3-up" style="margin-bottom:12px">
+        <label>3750×1500<input type="file" accept="image/*" data-slot="g3750"></label>
+        <div class="b3-thumb wide" data-thumb="g3750"></div>
+      </div>
+      <div class="b3-up">
+        <label>1500×1500<input type="file" accept="image/*" data-slot="g1500"></label>
+        <div class="b3-thumb" data-thumb="g1500"></div>
+      </div>
+      <p class="b3-name">비율이 다르면 가운데 기준으로 맞춰 채워요</p>
+    </div>
+
+    <div class="b3-block">
+      <div class="b3-lab"><b>SHEET COLOR</b><span>시트컬러</span></div>
+      <div class="b3-grid" id="b3Grid"></div>
+    </div>
+
+    <div class="b3-block">
+      <button class="b3-reset" id="b3Reset">처음 상태로 되돌리기</button>
+    </div>
+  </aside>
+
+  <div class="b3-main" id="b3Main">
+    <span class="b3-tag">2-A TYPE · 6000 × 3000</span>
+    <div class="b3-load" id="b3Load">부스를 불러오는 중…</div>
+    <span class="b3-hint">드래그: 회전 · 휠: 확대/축소 · 오른쪽 드래그: 이동</span>
+    <div class="b3-tools">
+      <button id="b3Spin">자동 회전</button>
+      <button id="b3View">시점 초기화</button>
+      <button class="pri" id="b3Save">시안 이미지 저장</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
+
+/* ================= 설정 =================
+   MODEL_URL : 스케치업에서 내보낸 .dae 주소를 넣으면 임시 부스 대신 그 모델을 씀
+   재질 이름 규칙 (스케치업 재질 이름에 아래 글자가 들어가면 연결됨)
+     SHEET      → 시트컬러
+     LOGO       → 로고
+     3750*1500  → 조명형 그래픽 (가로형)
+     1500*1500  → 조명형 그래픽 (정사각형)
+======================================== */
+const MODEL_URL = '2-A.dae';
+const MATCH = { sheet:/^(sheet|HS\d)/i, logo:/^logo/i, light:/^light$/i, floor:/^floor$/i, gvar:/^_?(3750|1500)[\s_*x×]*1500_\d+$/i, g3750:/^_?3750[\s_*x×]*1500$/i, g1500:/^_?1500[\s_*x×]*1500$/i };
+const FLOOR_COLOR = '#4a4a4a'; // 바닥 카펫 (진회색)
+const COLORS = ["#c01b20","#c9192e","#a71522","#942029","#f6acb3","#e99782","#de3f60","#ab2561","#f7cad9","#a75523","#694a32","#5e3c33","#482f2b","#5b3a90","#8364a9","#2e3251","#3e397a","#242870","#1e2c5f","#0a4f9a","#095fa6","#154b86","#0e80b5","#46a8d7","#65c3df","#9dd4dd","#27a6d7","#6cb6b5","#efebe0","#e6d4b8","#eece9d","#a9ab5e","#ddda48","#f5ec3c","#f4d521","#f5c51e","#f2ab23","#ec9125","#ea7e26","#ea551f","#5f5f5f","#14a193","#87c8b1","#b5d180","#abca49","#88be43","#3dac49","#16984a","#0e7c46","#006442","#d3d4c8","#c3c3c1","#a8b0b2","#7e7a77","#8a8886","#6f6f6d","#585957","#4d4d4f","#221e1f","#ffffff"];
+const DEFAULT_SHEET = '#5f5f5f';
+
+const main = document.getElementById('b3Main');
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+main.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#EDECE8');
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minDistance = 3; controls.maxDistance = 25;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minAzimuthAngle = -Math.PI * 0.45; controls.maxAzimuthAngle = Math.PI * 0.45; // 부스 앞쪽(열린 쪽)에서만 돌려보기
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xe9e7e2, 1.75));
+const sun = new THREE.DirectionalLight(0xffffff, 1.05);
+sun.position.set(6, 10, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-8, right:8, top:8, bottom:-8 });
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity:.12 }));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+
+/* ---------- 슬롯(바뀌는 재질) ---------- */
+const slots = { sheet:[], logo:[], g3750:[], g1500:[] };
+function canvasTex(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function placeholder(w, h, label){
+  return canvasTex(w, h, (g, W, H) => {
+    g.fillStyle = '#f4f3ef'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#d5d3cc'; g.lineWidth = 6; g.setLineDash([24, 16]); g.strokeRect(12, 12, W-24, H-24);
+    g.fillStyle = '#a3a19a'; g.font = `700 ${Math.round(H*0.09)}px SUIT, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(label, W/2, H/2);
+  });
+}
+function fitImage(img, W, H, mode, bg){
+  return canvasTex(W, H, (g) => {
+    g.fillStyle = bg || '#ffffff'; g.fillRect(0, 0, W, H);
+    const s = mode === 'cover' ? Math.max(W/img.width, H/img.height) : Math.min(W*0.84/img.width, H*0.7/img.height);
+    const w = img.width*s, h = img.height*s;
+    g.drawImage(img, (W-w)/2, (H-h)/2, w, h);
+  });
+}
+const SIZE = { logo:[1024,256], g3750:[2500,1000], g1500:[1200,1200] };
+const LABEL = { logo:'LOGO', g3750:'GRAPHIC 3750 × 1500', g1500:'GRAPHIC 1500 × 1500' };
+function makeSlotMat(kind){
+  if (kind === 'sheet') return new THREE.MeshStandardMaterial({ color:DEFAULT_SHEET, roughness:.55 });
+  const tex = placeholder(...SIZE[kind], LABEL[kind]);
+  if (kind === 'logo') return new THREE.MeshStandardMaterial({ map:tex, roughness:.6 });
+  // 조명형 그래픽: 스스로 빛나는 재질
+  return new THREE.MeshStandardMaterial({ map:tex, emissive:0xffffff, emissiveMap:tex, emissiveIntensity:.85, roughness:.9 });
+}
+function setTexture(kind, tex){
+  slots[kind].forEach(m => { m.map = tex; if (kind !== 'logo' && m.emissive) m.emissiveMap = tex; m.needsUpdate = true; });
+}
+let logoImg = null;
+function setLogo(img){
+  logoImg = img;
+  slots.logo.forEach(m => {
+    const a = m.userData.aspect || 4, W = 1024, H = Math.max(64, Math.round(W / a));
+    m.map = img ? fitImage(img, W, H, 'contain', '#ffffff') : placeholder(W, H, 'LOGO'); m.needsUpdate = true;
+  });
+}
+
+/* ---------- 임시 부스 (2-A 타입 근사) ---------- */
+function gridTexture(){
+  const t = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#d9d9d6'; g.lineWidth = 3; g.strokeRect(0, 0, W, H);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function buildPlaceholder(){
+  const root = new THREE.Group();
+  const white = (rx, ry) => { const t = gridTexture(); t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map:t, roughness:.85 }); };
+  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; root.add(m); return m; };
+  const plane = (w, h, mat, x, y, z, ry=0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; };
+  const sheet = () => { const m = makeSlotMat('sheet'); slots.sheet.push(m); return m; };
+  const slot = (k) => { const m = makeSlotMat(k); slots[k].push(m); return m; };
+
+  const W = 6, D = 3, H = 2.5, T = 0.1;          // 6m x 3m, 벽 높이 2.5m (블럭 0.5m 모듈)
+  box(W, .04, D, new THREE.MeshStandardMaterial({ color:'#cfcac2', roughness:.9 }), W/2, .02, D/2);   // 바닥
+  box(W, H, T, white(12, 5), W/2, H/2, -T/2);                    // 뒷벽
+  box(T, H, D, white(6, 5), -T/2, H/2, D/2);                     // 왼쪽 벽
+  box(W + T, .3, .5, sheet(), W/2 - T/2, H + .15, .15);           // 뒷벽 상단 시트 띠
+  box(.5, .3, D, sheet(), .15, H + .15, D/2);                    // 왼쪽 상단 시트 띠
+  box(.5, 3.1, .5, sheet(), W - .25, 3.1/2, .25);                // 오른쪽 기둥(시트)
+  // 상단 로고 사인
+  box(2.6, .62, .12, new THREE.MeshStandardMaterial({ color:'#ffffff', roughness:.6 }), W/2 - .4, H + .62, .06);
+  plane(2.4, .6, slot('logo'), W/2 - .4, H + .62, .125);
+  // 조명형 그래픽
+  plane(3.75, 1.5, slot('g3750'), 3.1, 1.25, .005);                 // 뒷벽 가로형
+  plane(1.5, 1.5, slot('g1500'), .005, 1.25, 1.5, Math.PI/2);       // 왼쪽 벽 정사각형
+  // 인포데스크
+  box(1.0, .95, .55, white(2, 2), 4.7, .475, 2.45);
+  box(1.04, .18, .59, sheet(), 4.7, 1.04, 2.45);
+  plane(.8, .2, slot('logo'), 4.7, .7, 2.726);
+  // 오른쪽 낮은 진열대
+  box(.55, .95, 2.2, white(1, 2), 5.72, .475, 1.6);
+  root.position.set(-W/2, 0, -D/2);
+  return root;
+}
+
+/* ---------- 스케치업(DAE) 모델 ---------- */
+const ORIGINAL = { g3750:null, g1500:null };
+// 로고 면처럼 텍스처 좌표(UV)가 없는 면에 정면 기준 UV를 만들어 줌 → 면의 가로세로 비율을 돌려줌
+function planarUV(mesh, group){
+  const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
+  if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+  const uv = g.attributes.uv, m = mesh.matrixWorld, id = i => idx ? idx.getX(i) : i;
+  const clusters = {};
+  for (let t = group.start; t + 2 < group.start + group.count; t += 3){
+    const ids = [id(t), id(t+1), id(t+2)], P = ids.map(i => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m));
+    const n = new THREE.Vector3().subVectors(P[1], P[0]).cross(new THREE.Vector3().subVectors(P[2], P[0]));
+    const area = n.length() / 2; if (!area) continue; n.normalize();
+    const key = [n.x, n.y, n.z].map(v => Math.round(v * 10)).join(',');
+    (clusters[key] = clusters[key] || { n, ids:[], P:[], area:0 }); clusters[key].ids.push(...ids); clusters[key].P.push(...P); clusters[key].area += area;
+  }
+  let best = null;
+  Object.values(clusters).forEach(c => {
+    if (c.n.z < -0.3 || (Math.abs(c.n.z) <= 0.3 && c.n.x < -0.3)) c.n.negate(); // 면 방향이 뒤집혀 있으면 앞쪽 기준으로 맞춤 (로고 좌우반전 방지)
+    const up = Math.abs(c.n.y) > .9 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+    const right = new THREE.Vector3().crossVectors(up, c.n).normalize(), vv = new THREE.Vector3().crossVectors(c.n, right).normalize();
+    const U = c.P.map(p => p.dot(right)), V = c.P.map(p => p.dot(vv));
+    const u0 = Math.min(...U), u1 = Math.max(...U), v0 = Math.min(...V), v1 = Math.max(...V);
+    c.ids.forEach((i, k) => uv.setXY(i, (U[k] - u0) / ((u1 - u0) || 1), (V[k] - v0) / ((v1 - v0) || 1)));
+    c.aspect = (u1 - u0) / ((v1 - v0) || 1);
+    if (!best || c.area > best.area) best = c;
+  });
+  uv.needsUpdate = true;
+  return best ? best.aspect : 1;
+}
+// 그래픽 면의 UV를 0~1로 다시 맞춤 (스케치업 UV는 위치에 따라 값이 커서 그림이 어긋날 수 있음)
+function normalizeUV(mesh, group){
+  const g = mesh.geometry, uv = g.attributes.uv, idx = g.index; if (!uv) return;
+  const ids = []; for (let i = group.start; i < group.start + group.count; i++) ids.push(idx ? idx.getX(i) : i);
+  let u0=Infinity,u1=-Infinity,v0=Infinity,v1=-Infinity;
+  ids.forEach(i => { const u = uv.getX(i), v = uv.getY(i); u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v); });
+  const done = new Set();
+  ids.forEach(i => { if (done.has(i)) return; done.add(i); uv.setXY(i, (uv.getX(i)-u0)/((u1-u0)||1), (uv.getY(i)-v0)/((v1-v0)||1)); });
+  uv.needsUpdate = true;
+}
+function attachModel(obj){
+  scene.add(obj); obj.updateMatrixWorld(true);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    const isArr = Array.isArray(o.material), mats = isArr ? o.material : [o.material];
+    const groups = o.geometry.groups.length ? o.geometry.groups : [{ start:0, count:(o.geometry.index || o.geometry.attributes.position).count, materialIndex:0 }];
+    const next = mats.map((m, mi) => {
+      const n = m.name || '';
+      // 그래픽 재질이 블럭에 잘못 묻은 것(_3750_1500_2, _1500_1500_3 등)은 기본 흰색으로
+      if (MATCH.gvar.test(n)) return new THREE.MeshStandardMaterial({ color:0xfcfcfc, roughness:.85 });
+      if (MATCH.floor.test(n)) return new THREE.MeshStandardMaterial({ color:FLOOR_COLOR, roughness:1, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 });
+      if (MATCH.g3750.test(n) || MATCH.g1500.test(n)){
+        const k = MATCH.g3750.test(n) ? 'g3750' : 'g1500';
+        if (m.map){ m.map.colorSpace = THREE.SRGBColorSpace; m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; if (!ORIGINAL[k]) ORIGINAL[k] = m.map; }
+        const nm = new THREE.MeshStandardMaterial({ map:m.map, emissive:0xffffff, emissiveMap:m.map, emissiveIntensity:.8, roughness:.9, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+        nm.name = n; slots[k].push(nm); return nm;
+      }
+      if (MATCH.logo.test(n)){
+        let aspect = 1; groups.filter(g => (g.materialIndex || 0) === mi).forEach(g => aspect = planarUV(o, g));
+        const nm = new THREE.MeshStandardMaterial({ map:placeholder(1024, Math.max(64, Math.round(1024 / aspect)), 'LOGO'), roughness:.6, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+        nm.userData.aspect = aspect; nm.name = n; slots.logo.push(nm); return nm;
+      }
+      if (MATCH.sheet.test(n)){ const nm = makeSlotMat('sheet'); nm.name = n; slots.sheet.push(nm); return nm; }
+      if (MATCH.light.test(n)) return new THREE.MeshStandardMaterial({ color:0xffffff, emissive:0xffffff, emissiveIntensity:1 });
+      if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshStandardMaterial({ color:m.color || 0xffffff, map:m.map || null, roughness:.8, transparent:m.transparent, opacity:m.opacity ?? 1, side:/^block-basic$/i.test(n) ? THREE.FrontSide : THREE.DoubleSide }); // 블럭은 앞면만(바닥과 겹침 방지), 의자 등은 양면
+    });
+    o.material = isArr ? next : next[0];
+  });
+  const box3 = new THREE.Box3().setFromObject(obj);
+  const size = box3.getSize(new THREE.Vector3()), c = box3.getCenter(new THREE.Vector3());
+  obj.position.sub(new THREE.Vector3(c.x, box3.min.y, c.z));
+  return Math.max(size.x, size.z);
+}
+
+let booth, span = 6;
+async function load(){
+  if (MODEL_URL){
+    const dae = await new ColladaLoader().loadAsync(MODEL_URL);
+    booth = dae.scene; span = attachModel(booth);
+  } else {
+    booth = buildPlaceholder();
+  }
+  if (!MODEL_URL) scene.add(booth);
+  document.getElementById('b3Load').remove();
+  setView(); applySheet(DEFAULT_SHEET);
+}
+function setView(){
+  const d = span * 1.55;
+  camera.position.set(d * .62, d * .42, d * .9);
+  controls.target.set(0, 1.35, 0); controls.update();
+}
+
+/* ---------- UI ---------- */
+const grid = document.getElementById('b3Grid');
+function applySheet(hex){
+  slots.sheet.forEach(m => m.color.set(hex));
+  grid.querySelectorAll('.b3-dot').forEach(b => b.classList.toggle('on', b.dataset.c === hex));
+}
+COLORS.forEach(c => {
+  const b = document.createElement('button'); b.className = 'b3-dot'; b.style.background = c; b.dataset.c = c; b.title = c;
+  b.onclick = () => applySheet(c); grid.appendChild(b);
+});
+document.querySelectorAll('input[type=file][data-slot]').forEach(inp => {
+  inp.addEventListener('change', () => {
+    const f = inp.files[0]; if (!f) return;
+    const k = inp.dataset.slot, url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const [W, H] = SIZE[k];
+      if (k === 'logo') setLogo(img); else { const t = fitImage(img, W, H, 'cover', '#ffffff'); t.wrapS = t.wrapT = THREE.RepeatWrapping; setTexture(k, t); }
+      const th = document.querySelector(`[data-thumb="${k}"]`); th.style.backgroundImage = `url(${url})`;
+      const nm = document.querySelector(`[data-name="${k}"]`); if (nm) nm.textContent = f.name;
+    };
+    img.src = url;
+  });
+});
+document.getElementById('b3Reset').onclick = () => {
+  setLogo(null);
+  ['g3750','g1500'].forEach(k => setTexture(k, ORIGINAL[k] || placeholder(...SIZE[k], LABEL[k])));
+  document.querySelectorAll('[data-thumb]').forEach(t => t.style.backgroundImage = '');
+  const nm = document.querySelector('[data-name="logo"]'); nm.textContent = 'PNG(배경 투명) 권장';
+  document.querySelectorAll('input[type=file]').forEach(i => i.value = '');
+  applySheet(DEFAULT_SHEET); setView();
+};
+const spinBtn = document.getElementById('b3Spin');
+spinBtn.onclick = () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 1.2; spinBtn.classList.toggle('on', controls.autoRotate); };
+document.getElementById('b3View').onclick = setView;
+document.getElementById('b3Save').onclick = () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a'); a.download = '프리미엄부스_시안.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click();
+};
+
+function resize(){
+  const r = main.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(main); resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+document.fonts.ready.then(load).catch(load);
+</script>
+</body>
+</html>
