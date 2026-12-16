@@ -4,8 +4,8 @@
         <contributor>
             <authoring_tool>SketchUp 24.0.594</authoring_tool>
         </contributor>
-        <created>2026-12-16T00:59:51Z</created>
-        <modified>2026-12-16T00:59:51Z</modified>
+        <created>2026-12-16T01:06:29Z</created>
+        <modified>2026-12-16T01:06:29Z</modified>
         <unit meter="0.0254" name="inch" />
         <up_axis>Z_UP</up_axis>
     </asset>
@@ -111,7 +111,7 @@
         <visual_scene id="ID9">
             <node name="SketchUp">
                 <node name="skp_camera_Last_Saved_SketchUp_View">
-                    <matrix>0.9988063 -0.01107309 0.04757475 2067.552 0.04884639 0.2264215 -0.9728038 -263.1793 1.734723e-18 0.9739665 0.2266921 151.4852 0 0 0 1</matrix>
+                    <matrix>0.9999998 -7.928147e-05 0.0005870879 2051.866 0.0005924169 0.1338271 -0.9910045 -262.8519 0 0.9910047 0.1338272 115.054 0 0 0 1</matrix>
                     <instance_camera url="#ID1" />
                 </node>
                 <node name="skp_camera_2-C-1">
@@ -19023,7 +19023,7 @@
         <material id="ID68" name="FOAM_750_1000">
             <instance_effect url="#ID69" />
         </material>
-        <material id="ID83" name="MESSEOANGE">
+        <material id="ID83" name="SHEET">
             <instance_effect url="#ID84" />
         </material>
         <material id="ID129" name="Color_M04">
@@ -19068,7 +19068,7 @@
         <material id="ID674" name="LOGO_2000_600_A">
             <instance_effect url="#ID675" />
         </material>
-        <material id="ID685" name="MESSEOANGE_2">
+        <material id="ID685" name="SHEET_2">
             <instance_effect url="#ID686" />
         </material>
         <material id="ID914" name="HS1609-_5F2E84.jpg">
@@ -19579,7 +19579,7 @@
             <init_from>2-C/FOAM_750_1000.jpg</init_from>
         </image>
         <image id="ID85">
-            <init_from>2-C/MESSEOANGE.jpg</init_from>
+            <init_from>2-C/SHEET.jpg</init_from>
         </image>
         <image id="ID188">
             <init_from>2-C/_2250_1500_B.jpg</init_from>
@@ -19597,7 +19597,7 @@
             <init_from>2-C/Metal_Corrogated_Shiny_1.jpg</init_from>
         </image>
         <image id="ID687">
-            <init_from>2-C/MESSEOANGE_2.jpg</init_from>
+            <init_from>2-C/SHEET_2.jpg</init_from>
         </image>
         <image id="ID916">
             <init_from>2-C/HS1609-_5F2E84.jpg.jpg</init_from>
